@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'models.dart';
+import '../domain/cart_item.dart';
 
 class CartState {
   final List<CartItem> items;

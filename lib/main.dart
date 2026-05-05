@@ -1,4 +1,4 @@
-import 'package:bagapp/splash_screen.dart';
+import 'package:bagapp/features/splash/presentation/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

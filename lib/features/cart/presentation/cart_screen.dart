@@ -2,8 +2,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../cart_provider.dart';
-import 'models.dart';
+import '../domain/cart_item.dart';
+import 'cart_provider.dart';
 
 class CartScreen extends ConsumerWidget {
   const CartScreen({super.key});
