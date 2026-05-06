@@ -1,15 +1,14 @@
+import 'package:bagapp/features/cart/domain/cart_item.dart';
+import 'package:bagapp/features/cart/presentation/cart_provider.dart';
+import 'package:bagapp/features/cart/presentation/cart_screen.dart';
+import 'package:bagapp/features/products/domain/product.dart';
+import 'package:bagapp/features/products/presentation/product_detail_screen.dart';
+import 'package:bagapp/features/products/presentation/product_provider.dart';
+import 'package:bagapp/shared/app_exception.dart';
+import 'package:bagapp/shared/screen_size.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../shared/app_exception.dart';
-import '../../../shared/screen_size.dart';
-import '../../cart/domain/cart_item.dart';
-import '../../cart/presentation/cart_provider.dart';
-import '../../cart/presentation/cart_screen.dart';
-import '../../products/domain/product.dart';
-import '../../products/presentation/product_detail_screen.dart';
-import '../../products/presentation/product_provider.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -30,7 +29,7 @@ class HomeScreen extends ConsumerWidget {
                 icon: const Icon(Icons.shopping_cart_outlined),
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const CartScreen()),
+                  MaterialPageRoute<void>(builder: (_) => const CartScreen()),
                 ),
               ),
               if (cartCount > 0)
@@ -78,8 +77,8 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _ProductGrid extends StatelessWidget {
-  final List<Product> products;
   const _ProductGrid({required this.products});
+  final List<Product> products;
 
   @override
   Widget build(BuildContext context) {
@@ -100,9 +99,10 @@ class _ProductGrid extends StatelessWidget {
 }
 
 class _ErrorBody extends StatelessWidget {
+  const _ErrorBody({required this.message, required this.onRetry});
+
   final String message;
   final VoidCallback onRetry;
-  const _ErrorBody({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -133,15 +133,15 @@ class _ErrorBody extends StatelessWidget {
 }
 
 class _ProductCard extends ConsumerWidget {
-  final Product product;
   const _ProductCard({required this.product});
+  final Product product;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(
+        MaterialPageRoute<void>(
           builder: (_) => ProductDetailScreen(product: product),
         ),
       ),
@@ -169,10 +169,10 @@ class _ProductCard extends ConsumerWidget {
                   imageUrl: product.image,
                   fit: BoxFit.contain,
                   width: double.infinity,
-                  placeholder: (_, __) => const Center(
+                  placeholder: (_, _) => const Center(
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
-                  errorWidget: (_, __, ___) =>
+                  errorWidget: (_, _, _) =>
                       const Icon(Icons.image_not_supported),
                 ),
               ),
