@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../shared/app_exception.dart';
 import '../../cart/domain/cart_item.dart';
 import '../../cart/presentation/cart_provider.dart';
 import '../../cart/presentation/cart_screen.dart';
@@ -64,7 +65,9 @@ class HomeScreen extends ConsumerWidget {
       body: switch (productsAsync) {
         AsyncData(:final value) => _ProductGrid(products: value),
         AsyncError(:final error) => _ErrorBody(
-          message: '$error',
+          message: error is AppException
+              ? error.userMessage
+              : 'Ocurrió un error inesperado',
           onRetry: () => ref.invalidate(productsProvider),
         ),
         _ => const Center(child: CircularProgressIndicator()),
@@ -75,7 +78,6 @@ class HomeScreen extends ConsumerWidget {
 
 class _ProductGrid extends StatelessWidget {
   final List<Product> products;
-
   const _ProductGrid({required this.products});
 
   @override
@@ -97,25 +99,31 @@ class _ProductGrid extends StatelessWidget {
 class _ErrorBody extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
-
   const _ErrorBody({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.error_outline, size: 48, color: Colors.grey),
-          const SizedBox(height: 16),
-          Text(
-            message,
-            style: const TextStyle(color: Colors.grey),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          ElevatedButton(onPressed: onRetry, child: const Text('Reintentar')),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.wifi_off_rounded, size: 56, color: Colors.grey),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              style: const TextStyle(color: Colors.grey, fontSize: 15),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Reintentar'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -123,7 +131,6 @@ class _ErrorBody extends StatelessWidget {
 
 class _ProductCard extends ConsumerWidget {
   final Product product;
-
   const _ProductCard({required this.product});
 
   @override

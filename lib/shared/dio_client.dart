@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'error_interceptor.dart';
+
 Dio createDioClient() {
   final dio = Dio(
     BaseOptions(
@@ -10,6 +12,8 @@ Dio createDioClient() {
       receiveTimeout: const Duration(seconds: 10),
     ),
   );
+
+  dio.interceptors.add(ErrorInterceptor());
 
   if (kDebugMode) {
     dio.interceptors.add(
