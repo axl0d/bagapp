@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/app_exception.dart';
+import '../../../shared/screen_size.dart';
 import '../../cart/domain/cart_item.dart';
 import '../../cart/presentation/cart_provider.dart';
 import '../../cart/presentation/cart_screen.dart';
@@ -82,10 +83,12 @@ class _ProductGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tileWidth = context.isTablet ? 180.0 : 200.0;
+
     return GridView.builder(
-      padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+      padding: EdgeInsets.all(context.isTablet ? 24 : 16),
+      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: tileWidth,
         childAspectRatio: 0.65,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,

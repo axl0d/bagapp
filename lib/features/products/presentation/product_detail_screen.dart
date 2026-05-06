@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../shared/screen_size.dart';
 import '../../cart/domain/cart_item.dart';
 import '../../cart/presentation/cart_provider.dart';
 import '../domain/product.dart';
@@ -14,8 +15,6 @@ class ProductDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -23,134 +22,76 @@ class ProductDetailScreen extends ConsumerWidget {
           style: const TextStyle(fontSize: 13, letterSpacing: 1),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              height: 280,
-              width: double.infinity,
-              color: Colors.grey.shade50,
-              padding: const EdgeInsets.all(24),
-              child: CachedNetworkImage(
-                imageUrl: product.image,
-                fit: BoxFit.contain,
-                placeholder: (_, __) =>
-                    const Center(child: CircularProgressIndicator()),
-                errorWidget: (_, __, ___) =>
-                    const Icon(Icons.image_not_supported, size: 64),
-              ),
+      body: context.isTablet
+          ? _TabletLayout(product: product)
+          : _PhoneLayout(product: product),
+    );
+  }
+}
+
+class _PhoneLayout extends StatelessWidget {
+  final Product product;
+
+  const _PhoneLayout({required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _ProductImage(product: product, height: 280),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ProductInfo(product: product),
+                const SizedBox(height: 28),
+                _AddToCartButton(product: product),
+                const SizedBox(height: 28),
+                _RelatedProducts(product: product),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product.title,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TabletLayout extends StatelessWidget {
+  final Product product;
+
+  const _TabletLayout({required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _ProductImage(product: product, height: 420)),
+                const SizedBox(width: 32),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ...List.generate(
-                        5,
-                        (i) => Icon(
-                          i < product.rating.round()
-                              ? Icons.star
-                              : Icons.star_border,
-                          color: Colors.amber,
-                          size: 18,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '${product.rating} (${product.ratingCount})',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
+                      _ProductInfo(product: product),
+                      const SizedBox(height: 32),
+                      _AddToCartButton(product: product),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    '\$${product.price.toStringAsFixed(2)}',
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Descripción',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    product.description,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey.shade700,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        ref
-                            .read(cartProvider.notifier)
-                            .addItem(
-                              CartItem(
-                                id: product.id,
-                                title: product.title,
-                                price: product.price,
-                                image: product.image,
-                              ),
-                            );
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: const Text('Producto agregado al carrito'),
-                            behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            showCloseIcon: true,
-                            duration: const Duration(seconds: 1),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.shopping_cart_outlined),
-                      label: const Text(
-                        'Agregar al carrito',
-                        style: TextStyle(fontSize: 15),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: theme.colorScheme.primary,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  const Text(
-                    'Productos relacionados',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 12),
-                  RelatedProducts(product: product),
-                ],
-              ),
+                ),
+              ],
             ),
+            const SizedBox(height: 40),
+            _RelatedProducts(product: product),
           ],
         ),
       ),
@@ -158,82 +99,232 @@ class ProductDetailScreen extends ConsumerWidget {
   }
 }
 
-class RelatedProducts extends ConsumerWidget {
-  const RelatedProducts({super.key, required this.product});
+class _ProductImage extends StatelessWidget {
+  final Product product;
+  final double height;
+
+  const _ProductImage({required this.product, required this.height});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(context.isTablet ? 16 : 0),
+      ),
+      padding: const EdgeInsets.all(24),
+      child: CachedNetworkImage(
+        imageUrl: product.image,
+        fit: BoxFit.contain,
+        placeholder: (_, __) =>
+            const Center(child: CircularProgressIndicator()),
+        errorWidget: (_, __, ___) =>
+            const Icon(Icons.image_not_supported, size: 64),
+      ),
+    );
+  }
+}
+
+class _ProductInfo extends StatelessWidget {
+  final Product product;
+
+  const _ProductInfo({required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          product.title,
+          style: TextStyle(
+            fontSize: context.isTablet ? 22 : 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            ...List.generate(
+              5,
+              (i) => Icon(
+                i < product.rating.round() ? Icons.star : Icons.star_border,
+                color: Colors.amber,
+                size: 18,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              '${product.rating} (${product.ratingCount})',
+              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(
+          '\$${product.price.toStringAsFixed(2)}',
+          style: TextStyle(
+            fontSize: context.isTablet ? 30 : 26,
+            fontWeight: FontWeight.bold,
+            color: theme.colorScheme.primary,
+          ),
+        ),
+        const SizedBox(height: 16),
+        const Text(
+          'Descripción',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          product.description,
+          style: TextStyle(
+            fontSize: 14,
+            color: Colors.grey.shade700,
+            height: 1.5,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AddToCartButton extends ConsumerWidget {
+  final Product product;
+
+  const _AddToCartButton({required this.product});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      width: double.infinity,
+      height: 52,
+      child: ElevatedButton.icon(
+        onPressed: () {
+          ref
+              .read(cartProvider.notifier)
+              .addItem(
+                CartItem(
+                  id: product.id,
+                  title: product.title,
+                  price: product.price,
+                  image: product.image,
+                ),
+              );
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text('Producto agregado al carrito'),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          );
+        },
+        icon: const Icon(Icons.shopping_cart_outlined),
+        label: const Text('Agregar al carrito', style: TextStyle(fontSize: 15)),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: theme.colorScheme.primary,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RelatedProducts extends ConsumerWidget {
+  const _RelatedProducts({required this.product});
 
   final Product product;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
     final relatedAsync = ref.watch(
       relatedProductsProvider((
         category: product.category,
         excludeId: product.id,
       )),
     );
-    return switch (relatedAsync) {
-      AsyncData(:final value) when value.isEmpty => Text(
-        'No hay productos relacionados',
-        style: TextStyle(color: Colors.grey.shade500),
-      ),
-      AsyncData(:final value) => SizedBox(
-        height: 140,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          itemCount: value.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 10),
-          itemBuilder: (context, index) {
-            final related = value[index];
-            return GestureDetector(
-              onTap: () => Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ProductDetailScreen(product: related),
-                ),
-              ),
-              child: Container(
-                width: 110,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                padding: const EdgeInsets.all(8),
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: CachedNetworkImage(
-                        imageUrl: related.image,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '\$${related.price.toStringAsFixed(0)}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Productos relacionados',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
-      ),
-      AsyncError() => Text(
-        'Error al cargar relacionados',
-        style: TextStyle(color: Colors.grey.shade500),
-      ),
-      _ => const Center(child: CircularProgressIndicator()),
-    };
+        const SizedBox(height: 12),
+        switch (relatedAsync) {
+          AsyncData(:final value) when value.isEmpty => Text(
+            'No hay productos relacionados',
+            style: TextStyle(color: Colors.grey.shade500),
+          ),
+          AsyncData(:final value) => SizedBox(
+            height: 140,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: value.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (context, index) {
+                final related = value[index];
+                return GestureDetector(
+                  onTap: () => Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ProductDetailScreen(product: related),
+                    ),
+                  ),
+                  child: Container(
+                    width: 110,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: CachedNetworkImage(
+                            imageUrl: related.image,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '\$${related.price.toStringAsFixed(0)}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          AsyncError() => Text(
+            'Error al cargar relacionados',
+            style: TextStyle(color: Colors.grey.shade500),
+          ),
+          _ => const Center(child: CircularProgressIndicator()),
+        },
+      ],
+    );
   }
 }
