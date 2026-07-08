@@ -1,18 +1,17 @@
+import 'package:bagapp/features/cart/domain/cart_item.dart';
+import 'package:bagapp/features/cart/presentation/cart_provider.dart';
 import 'package:bagapp/features/favorites/presentation/favorites_provider.dart';
+import 'package:bagapp/features/products/domain/product.dart';
 import 'package:bagapp/features/products/presentation/product_provider.dart';
+import 'package:bagapp/shared/screen_size.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../shared/screen_size.dart';
-import '../../cart/domain/cart_item.dart';
-import '../../cart/presentation/cart_provider.dart';
-import '../domain/product.dart';
-
 class ProductDetailScreen extends ConsumerWidget {
-  final Product product;
+  const ProductDetailScreen({required this.product, super.key});
 
-  const ProductDetailScreen({super.key, required this.product});
+  final Product product;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,9 +30,9 @@ class ProductDetailScreen extends ConsumerWidget {
 }
 
 class _PhoneLayout extends StatelessWidget {
-  final Product product;
-
   const _PhoneLayout({required this.product});
+
+  final Product product;
 
   @override
   Widget build(BuildContext context) {
@@ -62,9 +61,9 @@ class _PhoneLayout extends StatelessWidget {
 }
 
 class _TabletLayout extends StatelessWidget {
-  final Product product;
-
   const _TabletLayout({required this.product});
+
+  final Product product;
 
   @override
   Widget build(BuildContext context) {
@@ -101,10 +100,10 @@ class _TabletLayout extends StatelessWidget {
 }
 
 class _ProductImage extends StatelessWidget {
+  const _ProductImage({required this.product, required this.height});
+
   final Product product;
   final double height;
-
-  const _ProductImage({required this.product, required this.height});
 
   @override
   Widget build(BuildContext context) {
@@ -119,9 +118,8 @@ class _ProductImage extends StatelessWidget {
       child: CachedNetworkImage(
         imageUrl: product.image,
         fit: BoxFit.contain,
-        placeholder: (_, __) =>
-            const Center(child: CircularProgressIndicator()),
-        errorWidget: (_, __, ___) =>
+        placeholder: (_, _) => const Center(child: CircularProgressIndicator()),
+        errorWidget: (_, _, _) =>
             const Icon(Icons.image_not_supported, size: 64),
       ),
     );
@@ -129,9 +127,9 @@ class _ProductImage extends StatelessWidget {
 }
 
 class _ProductInfo extends StatelessWidget {
-  final Product product;
-
   const _ProductInfo({required this.product});
+
+  final Product product;
 
   @override
   Widget build(BuildContext context) {
@@ -193,14 +191,13 @@ class _ProductInfo extends StatelessWidget {
 }
 
 class _AddToCartButton extends ConsumerWidget {
-  final Product product;
-
   const _AddToCartButton({required this.product});
+
+  final Product product;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final isFavorite = ref.watch(isFavoriteProvider(product.id));
 
     return Column(
       children: [
@@ -230,7 +227,10 @@ class _AddToCartButton extends ConsumerWidget {
               );
             },
             icon: const Icon(Icons.shopping_cart_outlined),
-            label: const Text('Agregar al carrito', style: TextStyle(fontSize: 15)),
+            label: const Text(
+              'Agregar al carrito',
+              style: TextStyle(fontSize: 15),
+            ),
             style: ElevatedButton.styleFrom(
               backgroundColor: theme.colorScheme.primary,
               foregroundColor: Colors.white,
@@ -244,42 +244,52 @@ class _AddToCartButton extends ConsumerWidget {
         SizedBox(
           width: double.infinity,
           height: 52,
-          child: OutlinedButton.icon(
-            onPressed: () {
-              ref
-                  .read(favoritesProvider.notifier)
-                  .toggleFavorite(product.id);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    isFavorite
-                        ? 'Removido de favoritos'
-                        : 'Agregado a favoritos',
-                  ),
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              );
-            },
-            icon: Icon(
-              isFavorite ? Icons.favorite_rounded : Icons.favorite_outline,
-            ),
-            label: Text(
-              isFavorite ? 'Remover de favoritos' : 'Agregar a favoritos',
-              style: const TextStyle(fontSize: 15),
-            ),
-            style: OutlinedButton.styleFrom(
-              side: BorderSide(color: theme.colorScheme.primary),
-              foregroundColor: theme.colorScheme.primary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
+          child: _FavoriteOutlinedButton(productId: product.id),
         ),
       ],
+    );
+  }
+}
+
+class _FavoriteOutlinedButton extends ConsumerWidget {
+  const _FavoriteOutlinedButton({required this.productId});
+
+  final int productId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final isFavorite = ref.watch(isFavoriteProvider(productId));
+
+    return OutlinedButton.icon(
+      onPressed: () {
+        ref.read(favoritesProvider.notifier).toggleFavorite(productId);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isFavorite ? 'Removido de favoritos' : 'Agregado a favoritos',
+            ),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      },
+      icon: Icon(
+        isFavorite ? Icons.favorite_rounded : Icons.favorite_outline,
+      ),
+      label: Text(
+        isFavorite ? 'Remover de favoritos' : 'Agregar a favoritos',
+        style: const TextStyle(fontSize: 15),
+      ),
+      style: OutlinedButton.styleFrom(
+        side: BorderSide(color: theme.colorScheme.primary),
+        foregroundColor: theme.colorScheme.primary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
     );
   }
 }
@@ -316,13 +326,13 @@ class _RelatedProducts extends ConsumerWidget {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: value.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
               itemBuilder: (context, index) {
                 final related = value[index];
                 return GestureDetector(
                   onTap: () => Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(
+                    MaterialPageRoute<void>(
                       builder: (_) => ProductDetailScreen(product: related),
                     ),
                   ),
