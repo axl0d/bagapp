@@ -1,3 +1,4 @@
+import 'package:bagapp/features/favorites/presentation/favorites_provider.dart';
 import 'package:bagapp/features/products/presentation/product_provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -199,41 +200,86 @@ class _AddToCartButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: ElevatedButton.icon(
-        onPressed: () {
-          ref
-              .read(cartProvider.notifier)
-              .addItem(
-                CartItem(
-                  id: product.id,
-                  title: product.title,
-                  price: product.price,
-                  image: product.image,
+    final isFavorite = ref.watch(favoritesProvider).isFavorite(product.id);
+
+    return Column(
+      children: [
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: ElevatedButton.icon(
+            onPressed: () {
+              ref
+                  .read(cartProvider.notifier)
+                  .addItem(
+                    CartItem(
+                      id: product.id,
+                      title: product.title,
+                      price: product.price,
+                      image: product.image,
+                    ),
+                  );
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: const Text('Producto agregado al carrito'),
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               );
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text('Producto agregado al carrito'),
-              behavior: SnackBarBehavior.floating,
+            },
+            icon: const Icon(Icons.shopping_cart_outlined),
+            label: const Text('Agregar al carrito', style: TextStyle(fontSize: 15)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
-          );
-        },
-        icon: const Icon(Icons.shopping_cart_outlined),
-        label: const Text('Agregar al carrito', style: TextStyle(fontSize: 15)),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: theme.colorScheme.primary,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
           ),
         ),
-      ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: OutlinedButton.icon(
+            onPressed: () {
+              ref
+                  .read(favoritesProvider.notifier)
+                  .toggleFavorite(product.id);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    isFavorite
+                        ? 'Removido de favoritos'
+                        : 'Agregado a favoritos',
+                  ),
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              );
+            },
+            icon: Icon(
+              isFavorite ? Icons.favorite_rounded : Icons.favorite_outline,
+            ),
+            label: Text(
+              isFavorite ? 'Remover de favoritos' : 'Agregar a favoritos',
+              style: const TextStyle(fontSize: 15),
+            ),
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: theme.colorScheme.primary),
+              foregroundColor: theme.colorScheme.primary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

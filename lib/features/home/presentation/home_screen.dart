@@ -1,6 +1,8 @@
 import 'package:bagapp/features/cart/domain/cart_item.dart';
 import 'package:bagapp/features/cart/presentation/cart_provider.dart';
 import 'package:bagapp/features/cart/presentation/cart_screen.dart';
+import 'package:bagapp/features/favorites/presentation/favorites_provider.dart';
+import 'package:bagapp/features/favorites/presentation/favorites_screen.dart';
 import 'package:bagapp/features/products/domain/product.dart';
 import 'package:bagapp/features/products/presentation/product_detail_screen.dart';
 import 'package:bagapp/features/products/presentation/product_provider.dart';
@@ -22,6 +24,13 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Bagapp'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.favorite_outline),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const FavoritesScreen()),
+            ),
+          ),
           Stack(
             alignment: Alignment.center,
             children: [
@@ -138,6 +147,8 @@ class _ProductCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isFavorite = ref.watch(favoritesProvider).isFavorite(product.id);
+
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
@@ -161,20 +172,48 @@ class _ProductCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(12),
-                ),
-                child: CachedNetworkImage(
-                  imageUrl: product.image,
-                  fit: BoxFit.contain,
-                  width: double.infinity,
-                  placeholder: (_, _) => const Center(
-                    child: CircularProgressIndicator(strokeWidth: 2),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ClipRRect(
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(12),
+                    ),
+                    child: CachedNetworkImage(
+                      imageUrl: product.image,
+                      fit: BoxFit.contain,
+                      width: double.infinity,
+                      placeholder: (_, _) => const Center(
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      errorWidget: (_, _, _) =>
+                          const Icon(Icons.image_not_supported),
+                    ),
                   ),
-                  errorWidget: (_, _, _) =>
-                      const Icon(Icons.image_not_supported),
-                ),
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: IconButton(
+                      onPressed: () {
+                        ref
+                            .read(favoritesProvider.notifier)
+                            .toggleFavorite(product.id);
+                      },
+                      icon: Icon(
+                        isFavorite
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_outline,
+                        color: Colors.red,
+                      ),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.white.withValues(alpha: 0.9),
+                      ),
+                      iconSize: 20,
+                      padding: const EdgeInsets.all(4),
+                      constraints: const BoxConstraints(),
+                    ),
+                  ),
+                ],
               ),
             ),
             Padding(
