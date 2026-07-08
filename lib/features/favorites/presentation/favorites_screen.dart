@@ -141,7 +141,7 @@ class _FavoriteCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isFavorite = ref.watch(favoritesProvider).isFavorite(product.id);
+    final isFavorite = ref.watch(isFavoriteProvider(product.id));
 
     return GestureDetector(
       onTap: () => Navigator.push(
