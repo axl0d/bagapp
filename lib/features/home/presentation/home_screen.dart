@@ -3,6 +3,8 @@ import 'package:bagapp/features/cart/presentation/cart_screen.dart';
 import 'package:bagapp/features/favorites/presentation/favorites_screen.dart';
 import 'package:bagapp/features/products/presentation/product_provider.dart';
 import 'package:bagapp/features/products/presentation/products_grid.dart';
+import 'package:bagapp/features/purchase_history/purchase_history_screen.dart';
+import 'package:bagapp/features/reviews/reviews_screen.dart';
 import 'package:bagapp/shared/app_exception.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +21,22 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Bagapp'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.history),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const PurchaseHistoryScreen()),
+            ),
+            tooltip: 'Historial',
+          ),
+          IconButton(
+            icon: const Icon(Icons.star_outline),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const ReviewsScreen()),
+            ),
+            tooltip: 'Reseñas',
+          ),
           IconButton(
             icon: const Icon(Icons.favorite_outline),
             onPressed: () => Navigator.push(
