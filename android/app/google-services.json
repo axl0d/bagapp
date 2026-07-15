@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "434813038369",
+    "project_id": "bagapp-6d36a",
+    "storage_bucket": "bagapp-6d36a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:434813038369:android:9f8dbfad0bde85ea299860",
+        "android_client_info": {
+          "package_name": "dev.axlod.bagapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAdvHTcory7GqIjVxXAEKxtI3orWiy0k9U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
