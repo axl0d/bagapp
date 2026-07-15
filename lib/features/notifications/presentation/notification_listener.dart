@@ -5,8 +5,8 @@ import 'package:bagapp/features/notifications/presentation/notification_provider
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class NotificationListener extends ConsumerStatefulWidget {
-  const NotificationListener({required this.child, super.key});
+class NotificationSubscriptionListener extends ConsumerStatefulWidget {
+  const NotificationSubscriptionListener({required this.child, super.key});
 
   final Widget child;
 
@@ -14,7 +14,8 @@ class NotificationListener extends ConsumerStatefulWidget {
   ConsumerState createState() => _NotificationListenerState();
 }
 
-class _NotificationListenerState extends ConsumerState<NotificationListener> {
+class _NotificationListenerState
+    extends ConsumerState<NotificationSubscriptionListener> {
   StreamSubscription<NotificationPayload>? _onForegroundSubscription;
   StreamSubscription<NotificationPayload>? _onBackgroundSubscription;
 
@@ -39,5 +40,10 @@ class _NotificationListenerState extends ConsumerState<NotificationListener> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    ref.listen(fcmTokenProvider, (previous, next) {
+      next.whenData((token) => debugPrint('🔑 Token FCM: $token'));
+    });
+    return widget.child;
+  }
 }
