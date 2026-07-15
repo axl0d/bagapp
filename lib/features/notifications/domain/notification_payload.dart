@@ -19,4 +19,9 @@ class NotificationPayload {
   final Map<String, dynamic>? data;
 
   String? get route => data?['route'] as String;
+
+  @override
+  String toString() {
+    return 'NotificationPayload(title: $title, body: $body, data: $data)';
+  }
 }
