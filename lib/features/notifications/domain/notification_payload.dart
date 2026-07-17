@@ -18,7 +18,7 @@ class NotificationPayload {
   final String body;
   final Map<String, dynamic>? data;
 
-  String? get route => data?['route'] as String;
+  String? get route => data?['route'] as String?;
 
   @override
   String toString() {

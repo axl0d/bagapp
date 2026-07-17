@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:developer';
 
-import 'package:bagapp/features/notifications/domain/notification_payload.dart';
+import 'package:bagapp/features/notifications/presentation/notification_listener.dart';
+import 'package:bagapp/features/notifications/presentation/notification_provider.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final rootNavigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,11 +16,19 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
   };
   await Firebase.initializeApp();
 
-  final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
-  if (initialMessage != null) {
-    final notification = NotificationPayload.fromRemoteMessage(initialMessage);
-    debugPrint('🚀 App abierta desde terminated con: $notification');
-  }
+  final container = ProviderContainer();
+  final initialMessage = await container
+      .read(notificationServiceProvider)
+      .getInitialMessage();
 
-  runApp(await builder());
+  runApp(
+    UncontrolledProviderScope(
+      container: container,
+      child: await builder(),
+    ),
+  );
+
+  if (initialMessage != null) {
+    handleNotificationRoute(rootNavigatorKey, initialMessage.route);
+  }
 }

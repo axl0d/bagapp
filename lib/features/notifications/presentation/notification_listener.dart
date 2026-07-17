@@ -5,9 +5,22 @@ import 'package:bagapp/features/notifications/presentation/notification_provider
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class NotificationSubscriptionListener extends ConsumerStatefulWidget {
-  const NotificationSubscriptionListener({required this.child, super.key});
+void handleNotificationRoute(
+  GlobalKey<NavigatorState> navigatorKey,
+  String? route,
+) {
+  if (route == null) return;
+  unawaited(navigatorKey.currentState?.pushNamed(route));
+}
 
+class NotificationSubscriptionListener extends ConsumerStatefulWidget {
+  const NotificationSubscriptionListener({
+    required this.navigatorKey,
+    required this.child,
+    super.key,
+  });
+
+  final GlobalKey<NavigatorState> navigatorKey;
   final Widget child;
 
   @override
@@ -25,6 +38,7 @@ class _NotificationListenerState
     final service = ref.read(notificationServiceProvider);
     _onForegroundSubscription = service.onForegroundMessage.listen((payload) {
       debugPrint('📩 Foreground: $payload');
+      service.showLocalNotification(payload);
     });
 
     _onBackgroundSubscription = service.onBackgroundMessage.listen((payload) {
